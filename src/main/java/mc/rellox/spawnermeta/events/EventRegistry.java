@@ -7,10 +7,7 @@ import mc.rellox.spawnermeta.api.APIRegistry;
 import mc.rellox.spawnermeta.api.configuration.IPlayerData;
 import mc.rellox.spawnermeta.api.events.*;
 import mc.rellox.spawnermeta.api.events.SpawnerExplodeEvent.ExplosionType;
-import mc.rellox.spawnermeta.api.spawner.ICache;
-import mc.rellox.spawnermeta.api.spawner.IGenerator;
-import mc.rellox.spawnermeta.api.spawner.ISpawner;
-import mc.rellox.spawnermeta.api.spawner.IVirtual;
+import mc.rellox.spawnermeta.api.spawner.*;
 import mc.rellox.spawnermeta.configuration.Language;
 import mc.rellox.spawnermeta.configuration.Settings;
 import mc.rellox.spawnermeta.configuration.location.LocationRegistry;
@@ -19,7 +16,7 @@ import mc.rellox.spawnermeta.items.ItemCollector;
 import mc.rellox.spawnermeta.items.ItemMatcher;
 import mc.rellox.spawnermeta.prices.Group;
 import mc.rellox.spawnermeta.prices.Price;
-import mc.rellox.spawnermeta.spawner.ActiveVirtual;
+import mc.rellox.spawnermeta.spawner.GeneratorSnapshot;
 import mc.rellox.spawnermeta.spawner.generator.GeneratorRegistry;
 import mc.rellox.spawnermeta.spawner.generator.SpawningManager;
 import mc.rellox.spawnermeta.spawner.type.SpawnerType;
@@ -103,7 +100,7 @@ public final class EventRegistry {
     }
 
     private static void changing_regular(Player player, Receiver receiver, IGenerator generator,
-										 ItemStack item, SpawnerType change) {
+                                         ItemStack item, SpawnerType change) {
         if(!Settings.settings.changing_enabled) return;
         if(change.unique() && !(player.isOp() && player.getGameMode() == GameMode.CREATIVE)) return;
         if(!player.hasPermission("spawnermeta.eggs")) {
@@ -185,7 +182,7 @@ public final class EventRegistry {
     }
 
     private static void changing_empty(Player player, Receiver receiver, IGenerator generator, ItemStack item,
-									   SpawnerType change) {
+                                       SpawnerType change) {
         if(!change.unique() && Utility.op(player)) return;
         ICache cache = generator.cache();
         SpawnerType type = cache.type();
@@ -374,8 +371,8 @@ public final class EventRegistry {
                 || !player.isSneaking()) return;
         event.setCancelled(true);
 
-        IVirtual virtual = IVirtual.of(item);
-        if(virtual == null) return;
+        IGeneratorSnapshot snapshot = IGeneratorSnapshot.of(item);
+        if(snapshot == null) return;
 
         // check before stacking() to save performance
         if(!player.hasPermission("spawnermeta.stacking")) {
@@ -383,7 +380,7 @@ public final class EventRegistry {
             player.playSound(player.getEyeLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 1f);
             return;
         }
-        if(Settings.settings.stacking_disabled_types.contains(virtual.getType())) {
+        if(Settings.settings.stacking_disabled_types.contains(snapshot.getType())) {
             receiver.send(Language.list("Spawners.stacking.disabled-type"));
             player.playSound(player.getEyeLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 1f);
             return;
@@ -400,9 +397,9 @@ public final class EventRegistry {
                 do {
                     Block rel = block.getRelative(x, y, z);
                     if(rel.getType() != Material.SPAWNER) continue;
-                    IVirtual of = IVirtual.of(rel);
+                    IGeneratorSnapshot of = IGeneratorSnapshot.of(rel);
                     if(of == null) continue;
-                    if(virtual.exact(of)) {
+                    if(snapshot.exact(of)) {
                         valid = rel;
                         break f;
                     }
@@ -461,22 +458,22 @@ public final class EventRegistry {
                 return true;
             }
         }
-        int tt = s.stacking_ticks;
-        if(tt > 0) {
+        int ticks = s.stacking_ticks;
+        if(ticks > 0) {
             long b = System.currentTimeMillis() / 50;
-            if(time >= b - tt) return false;
+            if(time >= b - ticks) return false;
             time = b;
         }
 
-        IVirtual virtual = IVirtual.of(item);
-        if(virtual == null) return false;
+        IGeneratorSnapshot snapshot = IGeneratorSnapshot.of(item);
+        if(snapshot == null) return false;
 
         if(!player.hasPermission("spawnermeta.stacking")) {
             receiver.send(Language.list("Spawners.stacking.permission"));
             player.playSound(player.getEyeLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 1f);
             return false;
         }
-        if(s.stacking_disabled_types.contains(virtual.getType())) {
+        if(s.stacking_disabled_types.contains(snapshot.getType())) {
             receiver.send(Language.list("Spawners.stacking.disabled-type"));
             player.playSound(player.getEyeLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 1f);
             return false;
@@ -501,26 +498,13 @@ public final class EventRegistry {
                 }
             }
         }
-        IVirtual other = IVirtual.of(generator.block());
-        if(!virtual.exact(other)) {
+        IGeneratorSnapshot other = IGeneratorSnapshot.of(generator.block());
+        if(!snapshot.exact(other)) {
             receiver.send(Language.list("Spawners.stacking.unequal-spawner"));
             player.playSound(player.getEyeLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 1f);
             return false;
         }
-        Price price = null;
-        if(s.stacking_price.using())
-            price = Price.of(Group.stacking, s.stacking_price.get(generator.cache().type()));
 
-        SpawnerStackEvent call = call(new SpawnerStackEvent(player, generator, price, virtual, direct));
-        if(call.cancelled()) return false;
-
-        if(!call.withdraw(player)) {
-            price = call.getUnsafePrice();
-            receiver.send(Language.list("Prices.insufficient",
-                    "insufficient", price.insufficient(), "price", price.requires(player)));
-            player.playSound(player.getEyeLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 1f);
-            return false;
-        }
         int stacked;
         if(s.stacking_stack_all) {
             int amount = item.getAmount();
@@ -529,6 +513,27 @@ public final class EventRegistry {
                 stacked = Math.min(amount, left);
             } else stacked = amount;
         } else stacked = 1;
+
+        Price price = null;
+        if(s.stacking_price.using())
+            price = Price.of(Group.stacking, s.stacking_price.get(generator.cache().type()));
+
+        SpawnerStackEvent call = call(
+                new SpawnerStackEvent(player, generator, price, snapshot, direct, stacked, limit)
+        );
+        if(call.cancelled()) return false;
+
+        stacked = call.stacked;
+        if(stacked <= 0) return false;
+
+        if(!call.withdraw(player)) {
+            price = call.getUnsafePrice();
+            receiver.send(Language.list("Prices.insufficient",
+                    "insufficient", price.insufficient(), "price", price.requires(player)));
+            player.playSound(player.getEyeLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 2f, 1f);
+            return false;
+        }
+
         stack += stacked;
         ISpawner spawner = generator.spawner();
         ICache cache = generator.cache();
@@ -539,14 +544,14 @@ public final class EventRegistry {
                 "limit", limit)));
         player.playSound(player.getEyeLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.75f, 1.5f);
         if(s.spawnable_enabled) {
-            int spawnable = cache.spawnable() + virtual.getSpawnable() * stacked;
+            int spawnable = cache.spawnable() + snapshot.getSpawnable() * stacked;
             spawner.setSpawnable(spawnable);
         }
         if(s.charges_enabled
                 && s.charges_allow_stacking) {
             if(cache.charges() < 1_000_000_000
-                    || virtual.getCharges() < 1_000_000_000) {
-                int b = cache.charges() * (stack - stacked) + virtual.getCharges() * stacked;
+                    || snapshot.getCharges() < 1_000_000_000) {
+                int b = cache.charges() * (stack - stacked) + snapshot.getCharges() * stacked;
                 int r = b / stack;
                 spawner.setCharges(r);
                 int f = b % stack;
@@ -989,15 +994,16 @@ public final class EventRegistry {
 
     static void place(BlockPlaceEvent event, Block block) {
         ItemStack item = event.getItemInHand().clone();
-        IVirtual temp = IVirtual.of(item, true), data;
+        IGeneratorSnapshot temp = IGeneratorSnapshot.of(item, true), data;
         if(temp == null) {
             EntityType entity = DataManager.getEntity(item);
             if(entity == null) return;
             SpawnerType type = SpawnerType.ofAll(entity);
             if(type == null) return;
-            data = new ActiveVirtual(type, null, 0,
+            data = new GeneratorSnapshot(type, null, 0,
                     Settings.settings.spawnable_amount.get(type), type == SpawnerType.EMPTY);
         } else data = temp;
+
         if(Settings.settings.ignored(data.getType().entity())) return;
         event.setCancelled(true);
 
@@ -1072,15 +1078,15 @@ public final class EventRegistry {
                 .count();
     }
 
-    public static boolean place(Block block, Player player, IVirtual virtual) {
-        if(block == null || virtual == null) return false;
+    public static boolean place(Block block, Player player, IGeneratorSnapshot snapshot) {
+        if(block == null || snapshot == null) return false;
         if(block.getType() != Material.SPAWNER) block.setType(Material.SPAWNER);
 
-        int[] l = virtual.getUpgradeLevels();
-        SpawnerType type = virtual.isEmpty() && !Settings.settings.empty_store_inside
-                ? SpawnerType.EMPTY : virtual.getType();
+        int[] l = snapshot.getUpgradeLevels();
+        SpawnerType type = snapshot.isEmpty() && !Settings.settings.empty_store_inside
+                ? SpawnerType.EMPTY : snapshot.getType();
         DataManager.setNewSpawner(player, block, type,
-                l, virtual.getCharges(), virtual.getSpawnable(), virtual.isEmpty());
+                l, snapshot.getCharges(), snapshot.getSpawnable(), snapshot.isEmpty());
         if(player != null) {
             IPlayerData data = LocationRegistry.get(player);
             data.add(block);

@@ -1,6 +1,6 @@
 package mc.rellox.spawnermeta.shop;
 
-import mc.rellox.spawnermeta.api.spawner.IVirtual;
+import mc.rellox.spawnermeta.api.spawner.IGeneratorSnapshot;
 import mc.rellox.spawnermeta.configuration.Language;
 import mc.rellox.spawnermeta.configuration.Settings;
 import mc.rellox.spawnermeta.items.ItemMatcher;
@@ -87,13 +87,13 @@ public class PrivateSell {
         } else {
             if(spawners.size() >= inventory.getSize() - 18) return true;
             ItemStack item = clicked.getItem(slot);
-            IVirtual sd = IVirtual.of(item);
-            if(sd == null) return true;
-            if(sd.isEmpty()) {
+            IGeneratorSnapshot snapshot = IGeneratorSnapshot.of(item);
+            if(snapshot == null) return true;
+            if(snapshot.isEmpty()) {
                 player.sendMessage(Language.get("Shop-sell.selling.unable").text());
                 return true;
             }
-            SellData sell = group.get(sd.getType());
+            SellData sell = group.get(snapshot.getType());
             if(sell == null) {
                 player.sendMessage(Language.get("Shop-sell.selling.unable").text());
                 return true;
@@ -116,7 +116,7 @@ public class PrivateSell {
                     clicked.setItem(slot, clone);
                 } else clicked.setItem(slot, null);
             }
-            spawners.add(new SpawnerItem(sell, item.clone(), sd, a));
+            spawners.add(new SpawnerItem(sell, item.clone(), snapshot, a));
             player.playSound(player.getEyeLocation(), Sound.ENTITY_ITEM_FRAME_PLACE, 2f, 1.5f);
             update();
         }
@@ -125,9 +125,9 @@ public class PrivateSell {
 
     private Price[] total() {
         int[] rs = new int[2];
-        for(SpawnerItem si : spawners) {
-            rs[0] += si.refund[0];
-            rs[1] += si.refund[1];
+        for(SpawnerItem item : spawners) {
+            rs[0] += item.refund[0];
+            rs[1] += item.refund[1];
         }
         if(rs[0] <= 0) return null;
         Price c0 = Price.of(Group.shop, rs[0]);
@@ -197,15 +197,15 @@ public class PrivateSell {
 
         private final SellData sell;
         public final ItemStack item;
-        public final IVirtual spawner;
+        public final IGeneratorSnapshot snapshot;
         private final int amount;
         public final int[] refund;
 
-        public SpawnerItem(SellData sell, ItemStack item, IVirtual spawner, int amount) {
+        public SpawnerItem(SellData sell, ItemStack item, IGeneratorSnapshot snapshot, int amount) {
             this.sell = sell;
             this.item = item;
             item.setAmount(amount);
-            this.spawner = spawner;
+            this.snapshot = snapshot;
             this.amount = amount;
             this.refund = refund();
         }
@@ -244,11 +244,11 @@ public class PrivateSell {
 
         private int[] refund() {
             int t = sell.refund;
-            SpawnerType type = spawner.getType();
+            SpawnerType type = snapshot.getType();
             boolean[] bs = Settings.settings.upgrades_upgradeable.get(type);
             int[] vs = Settings.settings.upgrades_prices.get(type);
             int[] is = Settings.settings.spawner_value_increase.get(type);
-            int[] ls = spawner.getUpgradeLevels();
+            int[] ls = snapshot.getUpgradeLevels();
             int a = 0;
             for(int i = 0; i < 3; i++) {
                 if(bs[i]) {

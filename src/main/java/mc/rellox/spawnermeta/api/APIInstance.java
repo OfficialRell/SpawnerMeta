@@ -6,6 +6,7 @@ import mc.rellox.spawnermeta.api.configuration.IPlayerData;
 import mc.rellox.spawnermeta.api.events.EventExecutor;
 import mc.rellox.spawnermeta.api.events.IEvent;
 import mc.rellox.spawnermeta.api.spawner.IGenerator;
+import mc.rellox.spawnermeta.api.spawner.IGeneratorSnapshot;
 import mc.rellox.spawnermeta.api.spawner.ISpawner;
 import mc.rellox.spawnermeta.api.spawner.IVirtual;
 import mc.rellox.spawnermeta.configuration.location.LocationRegistry;
@@ -98,47 +99,65 @@ public interface APIInstance {
     /**
      * Tries to place the spawner at the specified block.
      *
-     * @param block   position
-     * @param player  spawner owner
-     * @param virtual virtual spawner
+     * @param block    position
+     * @param player   spawner owner
+     * @param snapshot snapshot
      * @return {@code true} if the spawner was placed, otherwise {@code false}
      * @throws NullPointerException if block or spawner is {@code null}
      */
 
-    boolean placeSpawner(Block block, Player player, IVirtual virtual);
+    boolean placeSpawner(Block block, Player player, IGeneratorSnapshot snapshot);
 
     /**
      * Tries to place the spawner at the specified block.
      *
-     * @param block   position
-     * @param virtual virtual spawner
+     * @param block    position
+     * @param snapshot snapshot
      * @return {@code true} if the spawner was placed, otherwise {@code false}
      * @throws NullPointerException if block or spawner is {@code null}
      */
 
-    default boolean placeSpawner(Block block, IVirtual virtual) {
-        return placeSpawner(block, null, virtual);
+    default boolean placeSpawner(Block block, IGeneratorSnapshot snapshot) {
+        return placeSpawner(block, null, snapshot);
     }
 
     /**
-     * Returns an immutable spawner with the data from the specified item.
+     * Deprecated, use {@link #getSnapshot(ItemStack)} instead.
+     */
+
+    @Deprecated(since = "26.1", forRemoval = true)
+    default IVirtual getVirtual(ItemStack item) {
+        return getSnapshot(item);
+    }
+
+    /**
+     * Deprecated, use {@link #getSnapshot(Block)} instead.
+     */
+
+    @Deprecated(since = "26.1", forRemoval = true)
+    default IVirtual getVirtual(Block block) {
+        return getSnapshot(block);
+    }
+
+    /**
+     * Returns a generator snapshot with the data from the specified item.
      *
      * @param item spawner item
-     * @return Immutable spawner or {@code null} if not a spawner
+     * @return Generator snapshot or {@code null} if not a spawner
      * @throws NullPointerException if item is {@code null}
      */
 
-    IVirtual getVirtual(ItemStack item);
+    IGeneratorSnapshot getSnapshot(ItemStack item);
 
     /**
-     * Returns an immutable spawner with the data from the specified block.
+     * Returns a generator snapshot with the data from the specified block.
      *
      * @param block spawner block
-     * @return Immutable spawner or {@code null} if not a spawner
+     * @return Generator snapshot or {@code null} if not a spawner
      * @throws NullPointerException if block is {@code null}
      */
 
-    IVirtual getVirtual(Block block);
+    IGeneratorSnapshot getSnapshot(Block block);
 
     /**
      * Returns a mutable spawner with the data from the specified block.

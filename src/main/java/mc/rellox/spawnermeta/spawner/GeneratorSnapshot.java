@@ -1,6 +1,6 @@
 package mc.rellox.spawnermeta.spawner;
 
-import mc.rellox.spawnermeta.api.spawner.IVirtual;
+import mc.rellox.spawnermeta.api.spawner.IGeneratorSnapshot;
 import mc.rellox.spawnermeta.configuration.Settings;
 import mc.rellox.spawnermeta.spawner.type.SpawnerType;
 import mc.rellox.spawnermeta.utility.DataManager;
@@ -8,15 +8,15 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Arrays;
 
-public class ActiveVirtual implements IVirtual {
+public class GeneratorSnapshot implements IGeneratorSnapshot {
 
     private final SpawnerType type;
     private final int[] levels;
     private final int charges, spawnable;
     private final boolean empty;
 
-    public ActiveVirtual(SpawnerType type, int[] levels, int charges,
-                         int spawnable, boolean empty) {
+    public GeneratorSnapshot(SpawnerType type, int[] levels, int charges,
+                             int spawnable, boolean empty) {
         this.type = type;
         this.levels = levels == null || levels.length != 3
                 ? new int[] { 1, 1, 1 } : levels;
@@ -26,7 +26,7 @@ public class ActiveVirtual implements IVirtual {
     }
 
     @Override
-    public boolean exact(IVirtual other) {
+    public boolean exact(IGeneratorSnapshot other) {
         if(type != other.getType()) return false;
         if(empty != other.isEmpty()) return false;
         if(Settings.settings.charges_enabled) {

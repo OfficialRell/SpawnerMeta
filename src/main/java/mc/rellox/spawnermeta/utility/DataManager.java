@@ -4,10 +4,10 @@ import io.github.rvskele.paperlib.PaperLib;
 import mc.rellox.spawnermeta.SpawnerMeta;
 import mc.rellox.spawnermeta.api.spawner.ICache;
 import mc.rellox.spawnermeta.api.spawner.IGenerator;
-import mc.rellox.spawnermeta.api.spawner.IVirtual;
+import mc.rellox.spawnermeta.api.spawner.IGeneratorSnapshot;
 import mc.rellox.spawnermeta.configuration.Language;
 import mc.rellox.spawnermeta.configuration.Settings;
-import mc.rellox.spawnermeta.spawner.ActiveVirtual;
+import mc.rellox.spawnermeta.spawner.GeneratorSnapshot;
 import mc.rellox.spawnermeta.spawner.type.SpawnerType;
 import mc.rellox.spawnermeta.text.Text;
 import mc.rellox.spawnermeta.text.content.Content;
@@ -81,9 +81,10 @@ public final class DataManager {
         return key_owner;
     }
 
-    public static ItemStack getSpawner(IVirtual spawner, int a) {
-        return getSpawners(spawner.getType(), spawner.getUpgradeLevels(), spawner.getCharges(), spawner.getSpawnable(),
-                a, spawner.isEmpty(), true).getFirst();
+    public static ItemStack getSpawner(IGeneratorSnapshot snapshot, int amount) {
+        return getSpawners(snapshot.getType(), snapshot.getUpgradeLevels(),
+                snapshot.getCharges(), snapshot.getSpawnable(),
+                amount, snapshot.isEmpty(), true).getFirst();
     }
 
     public static ItemStack getSpawner(SpawnerType type, int amount) {
@@ -118,7 +119,8 @@ public final class DataManager {
      * @return List of items, can be empty
      */
 
-    public static List<ItemStack> getSpawners(SpawnerType type, int[] levels, int charges, int spawnable, int amount,
+    public static List<ItemStack> getSpawners(SpawnerType type, int[] levels, int charges,
+                                              int spawnable, int amount,
                                               boolean empty, boolean ignore) {
         List<ItemStack> list = new ArrayList<>();
         if(type == null) type = SpawnerType.PIG;
@@ -132,7 +134,8 @@ public final class DataManager {
                 }
                 if(amount > spawnable) amount = spawnable;
                 int e = spawnable % amount;
-                if(e == 0) list.addAll(getSpawner(type, levels, charges, spawnable / amount, amount, empty));
+                if(e == 0)
+                    list.addAll(getSpawner(type, levels, charges, spawnable / amount, amount, empty));
                 else {
                     int d = spawnable / amount;
                     list.addAll(getSpawner(type, levels, charges, d, amount - 1, empty));
@@ -327,11 +330,11 @@ public final class DataManager {
         item.setItemMeta(meta);
     }
 
-    public static IVirtual getSpawnerItem(ItemStack item) {
+    public static IGeneratorSnapshot getSpawnerItem(ItemStack item) {
         return getSpawnerItem(item, false);
     }
 
-    public static IVirtual getSpawnerItem(ItemStack item, boolean nullable) {
+    public static IGeneratorSnapshot getSpawnerItem(ItemStack item, boolean nullable) {
         if(item == null || item.getType() != Material.SPAWNER) return null;
         ItemMeta meta = item.getItemMeta();
         PersistentDataContainer container = meta.getPersistentDataContainer();
@@ -357,12 +360,12 @@ public final class DataManager {
         int spawnable = container.getOrDefault(key_spawnable, PersistentDataType.INTEGER,
                 Settings.settings.spawnable_enabled
                         ? Settings.settings.spawnable_amount.get(type) : 0);
-        return new ActiveVirtual(type, levels, charges, spawnable, empty);
+        return new GeneratorSnapshot(type, levels, charges, spawnable, empty);
     }
 
-    public static IVirtual getSpawnerItem(Block block) {
+    public static IGeneratorSnapshot getSpawnerItem(Block block) {
         if(block == null || block.getType() != Material.SPAWNER) return null;
-        return new ActiveVirtual(getType(block), getUpgradeLevels(block),
+        return new GeneratorSnapshot(getType(block), getUpgradeLevels(block),
                 getCharges(block), getSpawnable(block), isEmpty(block));
     }
 

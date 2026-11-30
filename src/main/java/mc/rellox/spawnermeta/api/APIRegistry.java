@@ -4,8 +4,8 @@ import mc.rellox.spawnermeta.api.configuration.IPlayerData;
 import mc.rellox.spawnermeta.api.events.EventExecutor;
 import mc.rellox.spawnermeta.api.events.IEvent;
 import mc.rellox.spawnermeta.api.spawner.IGenerator;
+import mc.rellox.spawnermeta.api.spawner.IGeneratorSnapshot;
 import mc.rellox.spawnermeta.api.spawner.ISpawner;
-import mc.rellox.spawnermeta.api.spawner.IVirtual;
 import mc.rellox.spawnermeta.configuration.Settings;
 import mc.rellox.spawnermeta.configuration.location.LocationRegistry;
 import mc.rellox.spawnermeta.events.EventRegistry;
@@ -73,22 +73,22 @@ public final class APIRegistry implements APIInstance {
     }
 
     @Override
-    public boolean placeSpawner(Block block, Player player, IVirtual spawner) {
+    public boolean placeSpawner(Block block, Player player, IGeneratorSnapshot snapshot) {
         Objects.requireNonNull(block, "Block cannot be null");
-        Objects.requireNonNull(spawner, "Virtual spawner cannot be null");
-        return EventRegistry.place(block, player, spawner);
+        Objects.requireNonNull(snapshot, "Generator snapshot cannot be null");
+        return EventRegistry.place(block, player, snapshot);
     }
 
     @Override
-    public IVirtual getVirtual(ItemStack item) {
+    public IGeneratorSnapshot getSnapshot(ItemStack item) {
         Objects.requireNonNull(item, "Item cannot be null");
-        return IVirtual.of(item);
+        return IGeneratorSnapshot.of(item);
     }
 
     @Override
-    public IVirtual getVirtual(Block block) {
+    public IGeneratorSnapshot getSnapshot(Block block) {
         Objects.requireNonNull(block, "Block cannot be null");
-        return IVirtual.of(block);
+        return IGeneratorSnapshot.of(block);
     }
 
     @Override

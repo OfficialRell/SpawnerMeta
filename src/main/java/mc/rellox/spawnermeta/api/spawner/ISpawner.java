@@ -2,7 +2,7 @@ package mc.rellox.spawnermeta.api.spawner;
 
 import mc.rellox.spawnermeta.configuration.Settings;
 import mc.rellox.spawnermeta.spawner.ActiveSpawner;
-import mc.rellox.spawnermeta.spawner.ActiveVirtual;
+import mc.rellox.spawnermeta.spawner.GeneratorSnapshot;
 import mc.rellox.spawnermeta.spawner.type.SpawnerType;
 import mc.rellox.spawnermeta.spawner.type.UpgradeType;
 import mc.rellox.spawnermeta.utility.DataManager;
@@ -279,14 +279,14 @@ public interface ISpawner {
     List<ItemStack> toItems();
 
     /**
-     * @return converted saveable spawner data
+     * @return Converted savable spawner data
      */
 
     String toData();
 
     /**
      * @param type spawner type
-     * @return Virtual spawner builder
+     * @return Generator snapshot builder
      */
 
     static Builder builder(SpawnerType type) {
@@ -305,8 +305,8 @@ public interface ISpawner {
             this.type = Objects.requireNonNull(type, "Spawner type cannot be null");
         }
 
-        public IVirtual build() {
-            return new ActiveVirtual(type, levels, charges, spawnable, empty);
+        public IGeneratorSnapshot build() {
+            return new GeneratorSnapshot(type, levels, charges, spawnable, empty);
         }
 
         public Builder levelled(int i0, int i1, int i2) {

@@ -2,98 +2,46 @@ package mc.rellox.spawnermeta.api.spawner;
 
 import mc.rellox.spawnermeta.spawner.type.SpawnerType;
 import mc.rellox.spawnermeta.utility.DataManager;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+@Deprecated(since = "26.1", forRemoval = true)
 public interface IVirtual {
 
-    static IVirtual of(ItemStack item) {
+    @Deprecated(since = "26.1", forRemoval = true)
+    static IGeneratorSnapshot of(ItemStack item) {
         return of(item, false);
     }
 
-    static IVirtual of(ItemStack item, boolean nullable) {
+    @Deprecated(since = "26.1", forRemoval = true)
+    static IGeneratorSnapshot of(ItemStack item, boolean nullable) {
         return DataManager.getSpawnerItem(item, nullable);
     }
 
-    static IVirtual of(Block block) {
+    @Deprecated(since = "26.1", forRemoval = true)
+    static IGeneratorSnapshot of(Block block) {
         return DataManager.getSpawnerItem(block);
     }
 
-    /**
-     * @param other virtual spawner to compare with
-     * @return {@code true} if virtual spawners are exactly equal, otherwise {@code false}
-     */
+    default boolean exact(IGeneratorSnapshot other) {return false;}
 
-    boolean exact(IVirtual other);
+    default SpawnerType getType() {return null;}
 
-    /**
-     * @return Spawner type of this virtual spawner
-     */
+    default int[] getUpgradeLevels() {return null;}
 
-    SpawnerType getType();
+    default int getCharges() {return 0;}
 
-    /**
-     * @return Upgrade levels of this virtual spawner
-     */
+    default int getSpawnable() {return 0;}
 
-    int[] getUpgradeLevels();
+    default boolean isEmpty() {return false;}
 
-    /**
-     * @return Spawner charges of this virtual spawner
-     */
+    default ItemStack getItem(int amount) {return null;}
 
-    int getCharges();
+    default ItemStack getItem() {return null;}
 
-    /**
-     * @return Spawnable entity limit of this virtual spawner
-     */
+    default void place(Block block) {}
 
-    int getSpawnable();
-
-    /**
-     * @return {@code true} if this virtual spawner is empty, otherwise {@code false}
-     */
-
-    boolean isEmpty();
-
-    /**
-     * @param amount amount
-     * @return Virtual spawner item stack
-     */
-
-    ItemStack getItem(int amount);
-
-    /**
-     * @return Virtual spawner item stack
-     */
-
-    default ItemStack getItem() {
-        return getItem(1);
-    }
-
-    /**
-     * Places this virtual spawner at the specified block.
-     *
-     * @param block block to place virtual spawner
-     */
-
-    default void place(Block block) {
-        place(null, block);
-    }
-
-    /**
-     * Places this virtual spawner at the specified block with the specified owner.
-     *
-     * @param owner player who owns the virtual spawner
-     * @param block block to place virtual spawner
-     */
-
-    default void place(Player owner, Block block) {
-        block.setType(Material.SPAWNER);
-        DataManager.setNewSpawner(owner, block, getType(), getUpgradeLevels(),
-                getCharges(), getSpawnable(), isEmpty());
-    }
+    default void place(Player owner, Block block) {}
 
 }
