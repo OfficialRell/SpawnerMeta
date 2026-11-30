@@ -18,7 +18,9 @@ public class HookSuperiorSkyblock2 implements HookInstance {
 
     @Override
     public boolean exists() {
-        return plugin != null;
+        // TODO: disabled due to island recalculation issues
+        return false;
+//        return plugin != null;
     }
 
     @Override
