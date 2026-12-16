@@ -55,6 +55,7 @@ public class RequirementFile extends AbstractFile {
         put(SpawnerType.EVOKER, "-4", air, "", true);
         put(SpawnerType.FOX, "9+", air, List.of(grass, snow, "PODZOL"));
         put(SpawnerType.FROG, "9+", air, solid);
+        put(SpawnerType.FROSTBITE, "-4", air, "", true);
         put(SpawnerType.GHAST, "", air, "");
         put(SpawnerType.GIANT, "-4", air, "", true);
         put(SpawnerType.GLOW_SQUID, "", water, "");

@@ -16,7 +16,8 @@ public final class Version {
         server = s.substring(s.lastIndexOf('.') + 1);
         String bukkit = Bukkit.getBukkitVersion();
 
-        if(bukkit.startsWith("26.3")) TYPE = VersionType.v_26_3;
+        if(bukkit.startsWith("26.4")) TYPE = VersionType.v_26_4;
+        else if(bukkit.startsWith("26.3")) TYPE = VersionType.v_26_3;
         else if(bukkit.startsWith("26.2")) TYPE = VersionType.v_26_2;
         else if(bukkit.startsWith("26.1.2")
                 || bukkit.startsWith("26.1.1")
@@ -73,7 +74,7 @@ public final class Version {
         v_19_1, v_19_2, v_19_3,
         v_20_1, v_20_2, v_20_3, v_20_4,
         v_21_1, v_21_2, v_21_3, v_21_4, v_21_5, v_21_6, v_21_7,
-        v_26_1, v_26_2, v_26_3;
+        v_26_1, v_26_2, v_26_3, v_26_4;
 
         public boolean atleast(VersionType type) {
             return ordinal() >= type.ordinal();

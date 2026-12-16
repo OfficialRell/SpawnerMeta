@@ -47,6 +47,7 @@ public enum SpawnerType {
     EXPERIENCE_ORB(EntityType.EXPERIENCE_ORB, "Experience Orb", null, true, EntityBox.single()),
     FOX(_e("FOX"), "Fox", _m("FOX_SPAWN_EGG"), EntityBox.single()),
     FROG(_e("FROG"), "Frog", _m("FROG_SPAWN_EGG"), EntityBox.single()),
+    FROSTBITE(_e("FROSTBITE"), "Frostbite", _m("FROSTBITE_SPAWN_EGG"), EntityBox.box(1, 2, 1)),
     GHAST(EntityType.GHAST, "Ghast", Material.GHAST_SPAWN_EGG, EntityBox.box(4, 4, 4)),
     GIANT(EntityType.GIANT, "Giant", null, EntityBox.box(4, 12, 4)),
     GLOW_SQUID(_e("GLOW_SQUID"), "Glow Squid", _m("GLOW_SQUID_SPAWN_EGG"), EntityBox.single()),
