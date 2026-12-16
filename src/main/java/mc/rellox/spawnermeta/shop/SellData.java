@@ -6,12 +6,12 @@ public class SellData {
 
     public final SpawnerType type;
     public final int refund;
-    public double up;
+    public double upgrades;
 
-    public SellData(SpawnerType type, int refund, double up) {
+    public SellData(SpawnerType type, int refund, double upgrades) {
         this.type = type;
         this.refund = refund;
-        this.up = up;
+        this.upgrades = upgrades;
     }
 
 }

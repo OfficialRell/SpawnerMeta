@@ -172,13 +172,13 @@ public final class ShopRegistry {
                 log("Unable to create sell shop, refund amount must be greater than 0 (" + type.name() + ")!");
                 return;
             }
-            double up = file.getDouble("Shop.Sell." + type.name() + ".Upgrades");
-            if(up < 0 || up > 1) {
+            double upgrades = file.getDouble("Shop.Sell." + type.name() + ".Upgrades");
+            if(upgrades < 0 || upgrades > 1) {
                 log("Unable to create sell shop, upgrade refund percentage must be greater or equal than 0 "
                         + "and less or equal than 1 (" + type.name() + ")!");
                 return;
             }
-            list.add(new SellData(type, refund, up));
+            list.add(new SellData(type, refund, upgrades));
         }
         SellGroup group = new SellGroup(filler, sell, close, rows, list.toArray(SellData[]::new));
         shop_sell = new SpawnerShopSell(group);

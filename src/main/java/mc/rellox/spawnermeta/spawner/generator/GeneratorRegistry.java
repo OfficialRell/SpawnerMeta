@@ -43,13 +43,13 @@ public final class GeneratorRegistry implements Listener {
         int[] t = { 0 };
         final int f = Math.max(100, Settings.settings.check_present_interval / Settings.settings.ticking_interval);
         active_task = SpawnerMeta.scheduler().runTimer(() -> {
-            for(SpawnerWorld sw : SPAWNERS.values()) {
-                sw.tick();
+            for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+                spawner_world.tick();
             }
             if(++t[0] > f) {
                 t[0] = 0;
-                for(SpawnerWorld sw : SPAWNERS.values()) {
-                    sw.reduce();
+                for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+                    spawner_world.reduce();
                 }
             }
         }, 20, Settings.settings.ticking_interval);
@@ -61,8 +61,8 @@ public final class GeneratorRegistry implements Listener {
         if(Settings.settings.owned_offline_time <= 0) return;
 
         offline_task = SpawnerMeta.scheduler().runTimer(() -> {
-            for(SpawnerWorld sw : SPAWNERS.values()) {
-                sw.control();
+            for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+                spawner_world.control();
             }
         }, 20 * 60, 20 * 60);
     }
@@ -70,20 +70,19 @@ public final class GeneratorRegistry implements Listener {
     private static void control() {
         try {
             SpawnerMeta.scheduler().runLater(() -> {
-                for(SpawnerWorld sw : SPAWNERS.values()) {
-                    sw.control();
+                for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+                    spawner_world.control();
                 }
             }, 5);
-        } catch(Exception ignored) {
-        }
+        } catch(Exception ignored) {}
     }
 
     public static void load() {
         try {
             for(World world : Bukkit.getWorlds()) {
-                SpawnerWorld sw = get(world);
-                if(sw != null) {
-                    sw.load();
+                SpawnerWorld spawner_world = get(world);
+                if(spawner_world != null) {
+                    spawner_world.load();
                 }
             }
         } catch(Exception e) {
@@ -103,8 +102,8 @@ public final class GeneratorRegistry implements Listener {
     public static int active(World world) {
         if(world == null) {
             int total = 0;
-            for(SpawnerWorld sw : SPAWNERS.values()) {
-                total += sw.active();
+            for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+                total += spawner_world.active();
             }
             return total;
         }
@@ -114,9 +113,7 @@ public final class GeneratorRegistry implements Listener {
 
     private static SpawnerWorld get(World world) {
         if(Settings.inactive(world)) return null;
-        SpawnerWorld sw = SPAWNERS.get(world);
-        if(sw == null) SPAWNERS.put(world, sw = new SpawnerWorld(world));
-        return sw;
+        return SPAWNERS.computeIfAbsent(world, SpawnerWorld::new);
     }
 
     public static void put(Block block) {
@@ -136,13 +133,13 @@ public final class GeneratorRegistry implements Listener {
 
     public static List<IGenerator> list(World world) {
         if(world != null) {
-            SpawnerWorld sw = get(world);
-            return sw == null ? new ArrayList<>()
-                    : new ArrayList<>(sw.spawners.values());
+            SpawnerWorld spawner_world = get(world);
+            return spawner_world == null ? new ArrayList<>()
+                    : new ArrayList<>(spawner_world.spawners.values());
         }
         List<IGenerator> result = new ArrayList<>();
-        for(SpawnerWorld sw : SPAWNERS.values()) {
-            result.addAll(sw.spawners.values());
+        for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+            result.addAll(spawner_world.spawners.values());
         }
         return result;
     }
@@ -161,8 +158,8 @@ public final class GeneratorRegistry implements Listener {
     }
 
     public static void update() {
-        for(SpawnerWorld sw : SPAWNERS.values()) {
-            sw.update();
+        for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+            spawner_world.update();
         }
     }
 
@@ -185,15 +182,15 @@ public final class GeneratorRegistry implements Listener {
             return get(world).remove(fully, filter);
         }
         int total = 0;
-        for(SpawnerWorld sw : SPAWNERS.values()) {
-            total += sw.remove(fully, filter);
+        for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+            total += spawner_world.remove(fully, filter);
         }
         return total;
     }
 
     public static void clear() {
-        for(SpawnerWorld sw : SPAWNERS.values()) {
-            sw.clear();
+        for(SpawnerWorld spawner_world : SPAWNERS.values()) {
+            spawner_world.clear();
         }
         SPAWNERS.clear();
     }
@@ -207,9 +204,9 @@ public final class GeneratorRegistry implements Listener {
         try {
             if(Settings.inactive(world)) return;
 
-            SpawnerWorld sw = new SpawnerWorld(world);
-            SPAWNERS.put(world, sw);
-            sw.load();
+            SpawnerWorld spawner_world = new SpawnerWorld(world);
+            SPAWNERS.put(world, spawner_world);
+            spawner_world.load();
         } catch(Exception e) {
             RF.debug(e);
         }
@@ -234,10 +231,10 @@ public final class GeneratorRegistry implements Listener {
     private void onChunkLoad(ChunkLoadEvent event) {
         try {
             World world = event.getWorld();
-            SpawnerWorld sw = get(world);
-            if(sw == null) return;
+            SpawnerWorld spawner_world = get(world);
+            if(spawner_world == null) return;
 
-            sw.load(event.getChunk());
+            spawner_world.load(event.getChunk());
         } catch(Exception e) {
             RF.debug(e);
         }
@@ -247,10 +244,10 @@ public final class GeneratorRegistry implements Listener {
     private void onChunkUnload(ChunkUnloadEvent event) {
         try {
             final World world = event.getWorld();
-            SpawnerWorld sw = get(world);
-            if(sw == null) return;
+            SpawnerWorld spawner_world = get(world);
+            if(spawner_world == null) return;
 
-            sw.unload(event.getChunk());
+            spawner_world.unload(event.getChunk());
         } catch(Exception e) {
             String m = e.getMessage();
             if(m != null && m.contains("Chunk not there when requested")) return;
