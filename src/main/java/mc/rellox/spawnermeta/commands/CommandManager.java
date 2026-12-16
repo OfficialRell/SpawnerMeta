@@ -116,9 +116,10 @@ public final class CommandManager {
     public static boolean onCommand(CommandSender sender, Command command, String[] args) {
         Player player = (sender instanceof Player p) ? p : null;
         if(command.equals(CommandManager.SPAWNERMETA)) {
-            String help = help(command, null, "update", "give", "modify", "location", "active", "disable", "version");
+            String help = help(command, null, "reload", "give", "modify", "location", "active", "disable", "version");
             if(args.length < 1) sender.sendMessage(help);
-            else if(args[0].equalsIgnoreCase("update")) {
+            else if(args[0].equalsIgnoreCase("update")
+                    || args[0].equalsIgnoreCase("reload")) {
                 update0(sender, command, args, player);
             } else if(args[0].equalsIgnoreCase("give")) {
                 give0(sender, command, args, player);
@@ -404,7 +405,7 @@ public final class CommandManager {
     }
 
     private static void update0(CommandSender sender, Command command, String[] args, Player player) {
-        String help0 = help(command, "update", "#all", "configuration", "language", "shop", "spawners");
+        String help0 = help(command, "reload", "#all", "configuration", "language", "shop", "spawners");
         if(args.length < 2) sender.sendMessage(help0);
         else if(args[1].equalsIgnoreCase("#all")) {
             update((byte) 0x1f, sender, player);
@@ -502,7 +503,8 @@ public final class CommandManager {
         if(command.equals(CommandManager.SPAWNERMETA)) {
             if(args.length < 1) return null;
             else if(args.length < 2) return tab_options(args[0]);
-            else if(args[0].equalsIgnoreCase("update")) {
+            else if(args[0].equalsIgnoreCase("update")
+                    || args[0].equalsIgnoreCase("reload")) {
                 if(args.length < 3) return tab_update(args[1]);
                 else return l;
             } else if(args[0].equalsIgnoreCase("give")) {
@@ -543,6 +545,7 @@ public final class CommandManager {
     private static List<String> tab_options(String s) {
         List<String> l = new ArrayList<>();
         l.add("update");
+        l.add("reload");
         l.add("modify");
         l.add("location");
         l.add("give");
